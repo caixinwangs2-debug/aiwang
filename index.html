@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI小小旺</title>
+  <style>
+    :root {
+      --red: #ee352f;
+      --red-deep: #c91f26;
+      --cream: #fff7e8;
+      --milk: #fffdf7;
+      --ink: #342421;
+      --muted: #75625a;
+      --gold: #ffc83d;
+      --aqua: #18d2c5;
+      --blue: #4f7cff;
+      --violet: #8b5cf6;
+      --dark-tech: #201733;
+      --line: rgba(238, 53, 47, .18);
+      --shadow: 0 18px 45px rgba(144, 48, 36, .18);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(115deg, transparent 0 62%, rgba(79,124,255,.08) 62% 63%, transparent 63%),
+        linear-gradient(25deg, transparent 0 68%, rgba(24,210,197,.09) 68% 69%, transparent 69%),
+        radial-gradient(circle at 18% 10%, rgba(255, 200, 61, .22), transparent 27%),
+        radial-gradient(circle at 88% 14%, rgba(24, 210, 197, .16), transparent 26%),
+        radial-gradient(circle at 76% 82%, rgba(139, 92, 246, .12), transparent 28%),
+        linear-gradient(135deg, #fff3dc 0%, #fffaf1 42%, #fff0e4 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .33;
+      background-image:
+        linear-gradient(90deg, rgba(238, 53, 47, .06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(238, 53, 47, .05) 1px, transparent 1px),
+        radial-gradient(circle, rgba(79, 124, 255, .2) 1px, transparent 2px),
+        linear-gradient(135deg, transparent 0 47%, rgba(24, 210, 197, .16) 48% 49%, transparent 50%);
+      background-size: 42px 42px, 42px 42px, 28px 28px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .quick-toggle {
+      position: fixed;
+      right: 16px;
+      bottom: 88px;
+      z-index: 18;
+      display: none;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(135deg, var(--dark-tech), var(--blue));
+      box-shadow: 0 14px 28px rgba(32,23,51,.22), 0 0 22px rgba(24,210,197,.24);
+      font-weight: 900;
+    }
+
+    .quick-index {
+      position: fixed;
+      left: 16px;
+      top: 92px;
+      bottom: 18px;
+      z-index: 12;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius);
+      color: white;
+      background:
+        radial-gradient(circle at 84% 12%, rgba(24,210,197,.25), transparent 34%),
+        linear-gradient(155deg, rgba(32,23,51,.96), rgba(72,35,70,.94));
+      border: 1px solid rgba(24,210,197,.25);
+      box-shadow: 0 18px 45px rgba(32,23,51,.22);
+    }
+
+    .quick-index::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: .32;
+      background-image:
+        linear-gradient(90deg, transparent 0 90%, rgba(24,210,197,.34) 90% 92%, transparent 92%),
+        linear-gradient(0deg, transparent 0 88%, rgba(79,124,255,.3) 88% 90%, transparent 90%);
+      background-size: 32px 32px;
+    }
+
+    .quick-index > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .quick-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quick-head strong {
+      font-size: 16px;
+    }
+
+    .quick-close {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      color: white;
+      font-size: 20px;
+    }
+
+    .quick-search {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid rgba(24,210,197,.3);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      color: white;
+      background: rgba(255,255,255,.1);
+      outline: none;
+    }
+
+    .quick-search::placeholder {
+      color: rgba(255,255,255,.62);
+    }
+
+    .quick-groups {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .quick-group-title {
+      margin: 12px 0 7px;
+      color: var(--aqua);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .quick-item {
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 9px 10px;
+      border-radius: var(--radius);
+      text-align: left;
+      color: rgba(255,255,255,.86);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.08);
+      font-size: 13px;
+      line-height: 1.35;
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .quick-item:hover,
+    .quick-item:focus-visible,
+    .quick-item.is-active {
+      transform: translateX(3px);
+      color: white;
+      background: rgba(24,210,197,.2);
+      outline: 2px solid rgba(24,210,197,.26);
+    }
+
+    .quick-empty {
+      display: none;
+      margin-top: 14px;
+      color: rgba(255,255,255,.68);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        linear-gradient(90deg, rgba(32, 23, 51, .05), transparent 38%, rgba(24,210,197,.08)),
+        radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .92), rgba(255, 248, 230, .86) 32%, rgba(238, 53, 47, .18) 100%),
+        linear-gradient(135deg, #fff0da, #fffaf3);
+      transition: opacity .55s ease, transform .55s ease, visibility .55s ease;
+    }
+
+    .intro.is-hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-panel {
+      width: min(930px, 100%);
+      min-height: min(680px, calc(100vh - 56px));
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 4px solid rgba(238, 53, 47, .16);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(24,210,197,.17), transparent 28%),
+        linear-gradient(120deg, rgba(255,255,255,.84), rgba(255,247,232,.68)),
+        repeating-linear-gradient(45deg, transparent 0 17px, rgba(24, 210, 197, .06) 18px 20px),
+        linear-gradient(90deg, transparent 0 30%, rgba(79,124,255,.08) 30% 31%, transparent 31% 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-panel::before,
+    .intro-panel::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border: 2px dashed rgba(238, 53, 47, .18);
+      border-radius: 50%;
+      animation: spin 28s linear infinite;
+    }
+
+    .intro-panel::before { left: -120px; top: -120px; }
+    .intro-panel::after { right: -130px; bottom: -130px; animation-direction: reverse; }
+
+    .intro-step {
+      width: min(760px, 100%);
+      padding: 32px 24px 88px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      animation: reveal .5s ease both;
+    }
+
+    .intro h1,
+    .intro h2 {
+      margin: 16px 0 12px;
+      font-size: clamp(32px, 6vw, 64px);
+      line-height: 1.1;
+      color: var(--red-deep);
+      letter-spacing: 0;
+    }
+
+    .intro p {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(16px, 2.4vw, 22px);
+      line-height: 1.7;
+    }
+
+    .character-wrap {
+      width: min(360px, 70vw);
+      margin: 0 auto 18px;
+      transform-origin: center bottom;
+      animation: pop .55s cubic-bezier(.18, 1.35, .32, 1) both;
+      filter: drop-shadow(0 18px 22px rgba(150, 49, 34, .22));
+    }
+
+    .custom-character {
+      width: min(360px, 70vw);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255,255,255,.95), rgba(255,239,213,.88) 62%, rgba(24,210,197,.22)),
+        conic-gradient(from 90deg, rgba(238,53,47,.5), rgba(24,210,197,.45), rgba(79,124,255,.42), rgba(238,53,47,.5));
+      border: 3px solid rgba(255,255,255,.86);
+      box-shadow: var(--shadow), 0 0 32px rgba(24,210,197,.24);
+      animation: pop .55s cubic-bezier(.18, 1.35, .32, 1) both;
+    }
+
+    .custom-character img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .replace-panel {
+      margin: -2px auto 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 9px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(24,210,197,.28);
+      box-shadow: 0 10px 24px rgba(32,23,51,.08);
+    }
+
+    .replace-btn,
+    .reset-btn {
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue), var(--aqua));
+    }
+
+    .reset-btn {
+      color: var(--red-deep);
+      background: #fff3df;
+      border: 1px solid rgba(238,53,47,.16);
+    }
+
+    .upload-hint {
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .round-next {
+      position: absolute;
+      right: 28px;
+      bottom: 28px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), #ff714f);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      box-shadow: 0 12px 28px rgba(238, 53, 47, .34);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .round-next:hover,
+    .round-next:focus-visible {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 18px 34px rgba(238, 53, 47, .4);
+      outline: 3px solid rgba(24, 210, 197, .45);
+    }
+
+    .enter-btn {
+      margin-top: 22px;
+      padding: 16px 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--red), #ff6a3d);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 16px 30px rgba(238, 53, 47, .28);
+      transition: transform .2s ease;
+    }
+
+    .enter-btn:hover,
+    .enter-btn:focus-visible { transform: translateY(-2px); outline: 3px solid rgba(24, 210, 197, .45); }
+
+    .spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 16px var(--aqua);
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 56px 268px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: 0 -16px 22px;
+      padding: 12px 16px;
+      background: rgba(255, 247, 232, .88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(32, 23, 51, .08);
+    }
+
+    .nav-inner {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 170px;
+      font-weight: 900;
+      color: var(--red-deep);
+    }
+
+    .brand::after {
+      content: "LIVE KNOWLEDGE MAP";
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(24,210,197,.16);
+      color: #126e6a;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .mini-head {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--red);
+      box-shadow: 0 6px 12px rgba(238, 53, 47, .16);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tab-btn {
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(238, 53, 47, .16);
+      color: var(--muted);
+      font-weight: 800;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 10px 20px rgba(238, 53, 47, .22), inset 0 -2px 0 rgba(32,23,51,.2);
+    }
+
+    .tab-btn:hover { transform: translateY(-1px); }
+
+    .hero-band {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px;
+      align-items: center;
+      padding: 44px 0 22px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 6vw, 72px);
+      line-height: 1.02;
+      color: var(--red-deep);
+      letter-spacing: 0;
+      text-shadow: 0 0 18px rgba(24,210,197,.18);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title-row h1 {
+      margin: 0;
+    }
+
+    .speak-btn {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--red), var(--blue));
+      box-shadow: 0 14px 28px rgba(238,53,47,.24), 0 0 22px rgba(24,210,197,.28);
+      font-size: 22px;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .speak-btn:hover,
+    .speak-btn:focus-visible {
+      transform: translateY(-2px) scale(1.04);
+      outline: 3px solid rgba(24,210,197,.35);
+    }
+
+    .speak-btn.is-speaking {
+      animation: speakingPulse 1s ease-in-out infinite;
+      filter: saturate(1.25);
+    }
+
+    .speech-bubble {
+      display: none;
+      width: fit-content;
+      max-width: 620px;
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: rgba(32,23,51,.92);
+      color: white;
+      border: 1px solid rgba(24,210,197,.26);
+      box-shadow: 0 12px 24px rgba(32,23,51,.16);
+      line-height: 1.6;
+    }
+
+    .speech-bubble.is-show {
+      display: block;
+      animation: slideFade .25s ease both;
+    }
+
+    .speech-note {
+      margin: -6px 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 21px);
+      line-height: 1.8;
+    }
+
+    .badge-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: white;
+      color: var(--red-deep);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .hero-figure {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .hero-figure svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .section {
+      display: none;
+      animation: slideFade .35s ease both;
+    }
+
+    .section.active { display: block; }
+
+    .section-title {
+      margin: 34px 0 12px;
+      font-size: clamp(25px, 4vw, 42px);
+      color: var(--red-deep);
+      letter-spacing: 0;
+    }
+
+    .section-lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 850px;
+    }
+
+    .anatomy {
+      display: grid;
+      grid-template-columns: minmax(320px, 520px) minmax(260px, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding: 20px 0 18px;
+    }
+
+    .body-stage {
+      position: sticky;
+      top: 92px;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, rgba(79,124,255,.08), transparent 36%, rgba(139,92,246,.08)),
+        linear-gradient(145deg, rgba(255,255,255,.92), rgba(255,244,222,.78)),
+        radial-gradient(circle at center, rgba(24,210,197,.12), transparent 58%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .body-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(90deg, transparent 0 92%, rgba(79,124,255,.15) 92% 94%, transparent 94%),
+        linear-gradient(0deg, transparent 0 88%, rgba(24,210,197,.14) 88% 90%, transparent 90%),
+        radial-gradient(circle at 50% 50%, rgba(139,92,246,.2) 1px, transparent 2px);
+      background-size: 72px 72px;
+      opacity: .32;
+    }
+
+    .body-canvas {
+      width: 100%;
+      aspect-ratio: 520 / 650;
+      position: relative;
+      z-index: 1;
+    }
+
+    .body-canvas svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hotspot {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: white;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 0 0 8px rgba(79, 124, 255, .14), 0 0 24px rgba(79, 124, 255, .55);
+      animation: pulse 1.8s ease infinite;
+      z-index: 2;
+    }
+
+    .hotspot.is-seen {
+      background: var(--aqua);
+      box-shadow: 0 0 0 8px rgba(24, 210, 197, .16), 0 0 22px rgba(24, 210, 197, .46);
+    }
+
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      outline: 3px solid rgba(238, 53, 47, .35);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .concept-side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .tech-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tech-stat {
+      min-height: 86px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(32,23,51,.92), rgba(59,35,72,.88));
+      color: white;
+      border: 1px solid rgba(24,210,197,.28);
+      box-shadow: inset 0 0 20px rgba(24,210,197,.08);
+    }
+
+    .tech-stat strong {
+      display: block;
+      color: var(--aqua);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .tech-stat span {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+
+    .pipe-node {
+      position: relative;
+      min-height: 150px;
+      padding: 16px;
+      border-radius: var(--radius);
+      color: #fff;
+      background:
+        radial-gradient(circle at 86% 16%, rgba(24,210,197,.28), transparent 32%),
+        linear-gradient(145deg, rgba(32,23,51,.95), rgba(83,39,70,.92));
+      border: 1px solid rgba(24,210,197,.25);
+      box-shadow: 0 14px 30px rgba(32,23,51,.12), inset 0 0 20px rgba(255,255,255,.04);
+      overflow: hidden;
+    }
+
+    .pipe-node::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .35;
+      background-image:
+        linear-gradient(90deg, transparent 0 88%, rgba(24,210,197,.32) 88% 90%, transparent 90%),
+        linear-gradient(0deg, transparent 0 88%, rgba(79,124,255,.26) 88% 90%, transparent 90%);
+      background-size: 34px 34px;
+    }
+
+    .pipe-node > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pipe-node b {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      background: var(--aqua);
+      color: var(--dark-tech);
+      font-weight: 900;
+    }
+
+    .pipe-node strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .pipe-node span {
+      display: block;
+      color: rgba(255,255,255,.78);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .progress-card,
+    .info-card,
+    .employee-card,
+    .timeline-detail {
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.84);
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 32px rgba(144, 48, 36, .1);
+    }
+
+    .progress-card {
+      padding: 18px;
+    }
+
+    .meter {
+      height: 12px;
+      margin-top: 12px;
+      border-radius: 999px;
+      background: #ffe0cf;
+      overflow: hidden;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--aqua));
+      transition: width .35s ease;
+    }
+
+    .concept-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .concept-chip {
+      text-align: left;
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 800;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .concept-chip.is-seen {
+      color: var(--red-deep);
+      background: #fff0dc;
+    }
+
+    .concept-chip:hover,
+    .concept-chip:focus-visible { transform: translateY(-1px); outline: 3px solid rgba(24,210,197,.25); }
+
+    .supply-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .flip-card {
+      min-height: 205px;
+      perspective: 1000px;
+    }
+
+    .flip-card button {
+      width: 100%;
+      height: 100%;
+      min-height: 205px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+      background: transparent;
+    }
+
+    .flip-card.is-flipped button { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      padding: 17px;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 26px rgba(144, 48, 36, .11);
+      background: rgba(255,255,255,.9);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #fffaf1, #ffe7d0);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .gear-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffe2d1;
+      color: var(--red-deep);
+      font-size: 28px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .info-card {
+      padding: 20px;
+      line-height: 1.75;
+    }
+
+    .info-card h3,
+    .employee-card h3,
+    .timeline-detail h3 {
+      margin: 0 0 8px;
+      color: var(--red-deep);
+      font-size: 22px;
+    }
+
+    .scene-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .scene {
+      padding: 12px;
+      min-height: 84px;
+      border-radius: var(--radius);
+      background: #fff6e7;
+      border: 1px solid rgba(238, 53, 47, .12);
+      font-weight: 800;
+      color: #5b4039;
+    }
+
+    .roster {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .employee-card {
+      padding: 18px;
+      min-height: 258px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .employee-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      background: linear-gradient(90deg, var(--red), #ff7456);
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: white;
+      border: 4px solid #fff2dc;
+      font-size: 35px;
+      box-shadow: 0 10px 18px rgba(144,48,36,.12);
+    }
+
+    .employee-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+      align-items: start;
+    }
+
+    .timeline-nav {
+      display: grid;
+      gap: 10px;
+      position: sticky;
+      top: 92px;
+    }
+
+    .time-btn {
+      padding: 14px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      text-align: left;
+      font-weight: 900;
+      color: var(--muted);
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .time-btn[aria-selected="true"] {
+      background: var(--red);
+      color: white;
+      transform: translateX(4px);
+    }
+
+    .timeline-detail {
+      padding: 24px;
+      min-height: 430px;
+      display: grid;
+      grid-template-columns: minmax(220px, 340px) 1fr;
+      gap: 22px;
+      align-items: center;
+      animation: slideFade .32s ease both;
+    }
+
+    .timeline-detail ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(64, 34, 25, .42);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal.is-open { display: grid; }
+
+    .modal-card {
+      width: min(560px, 100%);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, #fffdf8, #fff0dc),
+        radial-gradient(circle at 90% 10%, rgba(24,210,197,.16), transparent 32%);
+      border: 2px solid rgba(255,255,255,.8);
+      box-shadow: 0 28px 70px rgba(50, 20, 13, .32);
+      padding: 24px;
+      animation: modalIn .24s ease both;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title h3 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--red-deep);
+      letter-spacing: 0;
+    }
+
+    .modal-title small {
+      display: block;
+      margin-top: 4px;
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--red-deep);
+      font-size: 24px;
+      box-shadow: 0 8px 16px rgba(144,48,36,.12);
+      flex: 0 0 auto;
+    }
+
+    .quote {
+      padding: 14px;
+      border-radius: var(--radius);
+      background: #fff;
+      border-left: 5px solid var(--gold);
+      font-weight: 900;
+      line-height: 1.65;
+    }
+
+    .modal-card p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 14px 0 0;
+    }
+
+    .summary {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: rgba(24, 210, 197, .13);
+      color: #146c67;
+      font-weight: 900;
+      line-height: 1.6;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .detail-note {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(79,124,255,.15);
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .detail-note strong {
+      display: block;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 25;
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      background: #2c2522;
+      color: white;
+      box-shadow: 0 16px 30px rgba(0,0,0,.18);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .25s ease, transform .25s ease;
+      pointer-events: none;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      display: none;
+    }
+
+    .confetti.is-on { display: block; }
+
+    .confetti span {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--red);
+      animation: fall 1.7s ease-in forwards;
+    }
+
+    .svg-label {
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      font-weight: 900;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(20px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(20px) scale(.76); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 7px rgba(79,124,255,.13), 0 0 22px rgba(79,124,255,.42); }
+      50% { box-shadow: 0 0 0 13px rgba(79,124,255,.05), 0 0 30px rgba(24,210,197,.55); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 60px)) rotate(540deg); opacity: .9; }
+    }
+
+    @keyframes speakingPulse {
+      0%, 100% { box-shadow: 0 14px 28px rgba(238,53,47,.24), 0 0 0 0 rgba(24,210,197,.35); }
+      50% { box-shadow: 0 16px 30px rgba(238,53,47,.28), 0 0 0 10px rgba(24,210,197,.08); }
+    }
+
+    @media (max-width: 920px) {
+      .main {
+        padding-left: 0;
+      }
+
+      .quick-toggle {
+        display: grid;
+      }
+
+      .quick-index {
+        left: auto;
+        right: 14px;
+        top: auto;
+        bottom: 154px;
+        width: min(340px, calc(100vw - 28px));
+        max-height: min(620px, calc(100vh - 178px));
+        transform: translateX(calc(100% + 24px));
+        opacity: 0;
+        pointer-events: none;
+        transition: transform .25s ease, opacity .25s ease;
+      }
+
+      .quick-index.is-open {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .quick-close {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-inner,
+      .hero-band,
+      .anatomy,
+      .timeline,
+      .timeline-detail {
+        grid-template-columns: 1fr;
+      }
+
+      .brand { min-width: auto; }
+      .body-stage,
+      .timeline-nav { position: relative; top: auto; }
+      .supply-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .work-grid { grid-template-columns: 1fr; }
+      .tech-panel,
+      .pipeline,
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .main { width: min(100% - 20px, 1180px); padding-bottom: 36px; }
+      .topbar { margin-inline: -10px; }
+      .nav-inner { flex-direction: column; gap: 10px; align-items: stretch; }
+      .brand { justify-content: center; }
+      .tabs { grid-template-columns: 1fr; }
+      .tab-btn { padding: 10px; font-size: 14px; }
+      .hero-band { padding-top: 18px; }
+      .hero-figure { min-height: 260px; }
+      .concept-list,
+      .scene-list,
+      .supply-grid,
+      .roster { grid-template-columns: 1fr; }
+      .intro { padding: 12px; }
+      .intro-panel { min-height: calc(100vh - 24px); }
+      .intro-step { padding-inline: 12px; }
+      .replace-panel { border-radius: var(--radius); }
+      .round-next { right: 18px; bottom: 18px; width: 58px; height: 58px; }
+      .timeline-detail { padding: 18px; }
+      .hotspot { width: 30px; height: 30px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="intro" id="intro" aria-label="开场引导">
+      <div class="intro-panel">
+        <span class="spark" style="left:16%;top:22%"></span>
+        <span class="spark" style="left:82%;top:28%;animation-delay:.7s"></span>
+        <span class="spark" style="left:72%;top:76%;animation-delay:1.3s"></span>
+        <div class="intro-step" id="introStep"></div>
+      </div>
+    </section>
+
+    <div class="confetti" id="confetti"></div>
+    <div class="toast" id="toast">旺仔脑内小烟花：11 个核心概念点亮完成！</div>
+    <button class="quick-toggle" id="quickToggle" aria-expanded="false" aria-controls="quickIndex" aria-label="打开概念速查目录">查</button>
+
+    <aside class="quick-index" id="quickIndex" aria-label="概念索引侧边栏">
+      <div class="quick-head">
+        <strong>概念速查目录</strong>
+        <button class="quick-close" id="quickClose" aria-label="关闭概念速查目录">×</button>
+      </div>
+      <input class="quick-search" id="quickSearch" type="search" placeholder="搜索概念 / 英文 / 关键词" aria-label="搜索概念">
+      <div class="quick-groups" id="quickGroups"></div>
+      <div class="quick-empty" id="quickEmpty">没有匹配到概念，换个关键词试试。</div>
+    </aside>
+
+    <main class="main" id="main">
+      <nav class="topbar" aria-label="页面导航">
+        <div class="nav-inner">
+          <div class="brand">
+            <span class="mini-head" aria-hidden="true">AI</span>
+            <span>旺仔入职记</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="内容切换">
+            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-concepts" data-tab="concepts">认识旺仔</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-hr" data-tab="hr">人力应用</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-history" data-tab="history">发展简史</button>
+          </div>
+        </div>
+      </nav>
+
+      <section class="hero-band">
+        <div class="hero-copy">
+          <div class="title-row">
+            <h1>AI小小旺</h1>
+            <button class="speak-btn" id="speakBtn" aria-label="播放 AI 小小旺语音问候" title="播放语音问候">▶</button>
+          </div>
+          <div class="speech-bubble" id="speechBubble" role="status">大家好，我是你们的新同事，AI 小小旺，很高兴认识你。</div>
+          <div class="speech-note">点击播放按钮会调用浏览器原生 Web Speech API；若浏览器不支持语音，会降级显示文字气泡。播放中按钮会发光，并切换为停止状态。</div>
+          <p>别紧张，我不是来抢工牌的。我更像一位会听指令、会查资料、会调用工具、还能慢慢长出工作技能的数字同事。今天我们把 AI 的抽象概念，全都装进我的身体里看一遍。</p>
+          <div class="badge-line" aria-label="关键词">
+            <span class="pill">🍚 故事化科普</span>
+            <span class="pill">🥛 原创卡通形象</span>
+            <span class="pill">⚡ 暖色科技感</span>
+          </div>
+          <div class="tech-panel" aria-label="旺仔 AI 能力面板">
+            <div class="tech-stat"><strong>INPUT</strong><span>把文字、图片、文档和业务上下文接进来。</span></div>
+            <div class="tech-stat"><strong>REASON</strong><span>拆任务、找证据、选工具，避免只凭感觉作答。</span></div>
+            <div class="tech-stat"><strong>ACTION</strong><span>在权限内调用工具，把回答变成可交付的结果。</span></div>
+          </div>
+        </div>
+        <div class="hero-figure" aria-hidden="true">
+          <svg viewBox="0 0 420 420" width="420" height="420" role="img">
+            <defs>
+              <linearGradient id="heroBody" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#fff6df"/>
+                <stop offset="1" stop-color="#ffcfb8"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <circle cx="210" cy="210" r="178" fill="#fff8ea" stroke="#f04a3d" stroke-width="6"/>
+            <path d="M102 332 C130 270, 288 270, 318 332 C280 378, 139 378, 102 332Z" fill="url(#heroBody)" stroke="#c91f26" stroke-width="5"/>
+            <circle cx="210" cy="151" r="92" fill="#ffe2bf" stroke="#c91f26" stroke-width="6"/>
+            <path d="M126 139 C144 71, 281 71, 296 139 C254 113, 181 115, 126 139Z" fill="#171717"/>
+            <circle cx="174" cy="160" r="10" fill="#28f1df" filter="url(#glow)"/>
+            <circle cx="246" cy="160" r="10" fill="#28f1df" filter="url(#glow)"/>
+            <path d="M180 196 Q210 220 242 196" fill="none" stroke="#7b2520" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="147" cy="184" r="20" fill="#ff6a6a" opacity=".85"/>
+            <circle cx="273" cy="184" r="20" fill="#ff6a6a" opacity=".85"/>
+            <rect x="178" y="88" width="64" height="38" rx="8" fill="#fdca3e" stroke="#c91f26" stroke-width="4"/>
+            <path d="M194 88 V68 M210 88 V61 M226 88 V68 M178 104 H155 M242 104 H265" stroke="#18d2c5" stroke-width="5" stroke-linecap="round"/>
+            <path d="M164 289 V334 M210 278 V346 M256 289 V334 M151 314 H270" stroke="#18d2c5" stroke-width="4" opacity=".65"/>
+            <circle cx="132" cy="84" r="7" fill="#18d2c5"/>
+            <circle cx="320" cy="118" r="5" fill="#4f7cff"/>
+            <circle cx="304" cy="282" r="8" fill="#ffc83d"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section active" id="tab-concepts" role="tabpanel">
+        <h2 class="section-title">Tab 1：认识旺仔，拆开看看 AI 怎么工作</h2>
+        <p class="section-lead">点一点我身上的发光部位，就能看到一个核心概念。放心，不会疼，我是可复用知识组件。</p>
+
+        <div class="pipeline" aria-label="AI 工作流拆解">
+          <div class="pipe-node"><b>1</b><strong>输入任务</strong><span>用户把目标、背景、约束和材料交给旺仔，Prompt 与 Context 决定起跑线。</span></div>
+          <div class="pipe-node"><b>2</b><strong>切成颗粒</strong><span>文字被切成 token，进入模型的工作台；越长的材料越需要整理和压缩。</span></div>
+          <div class="pipe-node"><b>3</b><strong>查证补脑</strong><span>遇到内部制度、最新信息或专业资料，RAG 会先去知识库里找依据。</span></div>
+          <div class="pipe-node"><b>4</b><strong>推理行动</strong><span>LLM 组织思路，Agent 规划步骤，并通过 Function Calling 调用工具。</span></div>
+          <div class="pipe-node"><b>5</b><strong>护栏交付</strong><span>Harness 负责运行、权限、日志和兜底，Guardrails 帮忙拦住高风险输出。</span></div>
+        </div>
+
+        <div class="anatomy">
+          <div class="body-stage">
+            <div class="body-canvas" id="bodyCanvas">
+              <svg viewBox="0 0 520 650" role="img" aria-label="人工智能版旺仔概念图鉴">
+                <defs>
+                  <linearGradient id="bodyAi" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#fff9ea"/>
+                    <stop offset=".55" stop-color="#ffe1c9"/>
+                    <stop offset="1" stop-color="#ffc0aa"/>
+                  </linearGradient>
+                  <linearGradient id="scarf" x1="0" x2="1">
+                    <stop stop-color="#4f7cff"/>
+                    <stop offset="1" stop-color="#18d2c5"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="260" cy="604" rx="154" ry="22" fill="#c91f26" opacity=".13"/>
+                <path d="M142 529 C150 388, 371 388, 379 529 C345 602, 174 602, 142 529Z" fill="url(#bodyAi)" stroke="#c91f26" stroke-width="6"/>
+                <path d="M186 452 C228 484, 290 484, 334 452" fill="none" stroke="#18d2c5" stroke-width="4" opacity=".62"/>
+                <path d="M210 419 V548 M260 401 V570 M310 419 V548 M185 512 H335" fill="none" stroke="#18d2c5" stroke-width="4" opacity=".55"/>
+                <path d="M142 475 C89 454, 84 405, 124 383" fill="none" stroke="#c91f26" stroke-width="18" stroke-linecap="round"/>
+                <path d="M379 475 C439 447, 444 393, 397 371" fill="none" stroke="#c91f26" stroke-width="18" stroke-linecap="round"/>
+                <rect x="108" y="354" width="66" height="34" rx="8" fill="#ffcf47" stroke="#c91f26" stroke-width="4"/>
+                <path d="M122 371 H160 M141 354 V340" stroke="#8b3c20" stroke-width="4" stroke-linecap="round"/>
+                <rect x="350" y="334" width="74" height="46" rx="8" fill="#fff" stroke="#c91f26" stroke-width="4"/>
+                <path d="M365 350 H407 M365 363 H397" stroke="#4f7cff" stroke-width="4" stroke-linecap="round"/>
+                <rect x="176" y="383" width="168" height="42" rx="18" fill="url(#scarf)" stroke="#c91f26" stroke-width="5"/>
+                <path d="M196 426 C212 470, 211 505, 198 534" fill="none" stroke="#4f7cff" stroke-width="22" stroke-linecap="round"/>
+                <rect x="166" y="492" width="74" height="54" rx="8" fill="#ffdf62" stroke="#c91f26" stroke-width="4"/>
+                <path d="M181 510 H225 M181 525 H214" stroke="#8b3c20" stroke-width="4" stroke-linecap="round"/>
+                <path d="M218 588 C222 624, 181 626, 172 596" fill="#fff" stroke="#c91f26" stroke-width="5"/>
+                <path d="M302 588 C298 624, 339 626, 348 596" fill="#fff" stroke="#c91f26" stroke-width="5"/>
+                <circle cx="260" cy="236" r="128" fill="#ffe3c2" stroke="#c91f26" stroke-width="7"/>
+                <path d="M139 219 C164 112, 358 112, 381 219 C322 178, 224 172, 139 219Z" fill="#161515"/>
+                <path d="M197 125 C214 88, 301 87, 320 126" fill="none" stroke="#161515" stroke-width="26" stroke-linecap="round"/>
+                <rect x="214" y="96" width="92" height="55" rx="9" fill="#ffcf47" stroke="#c91f26" stroke-width="5"/>
+                <path d="M230 96 V68 M260 96 V54 M291 96 V68 M214 124 H184 M306 124 H338" stroke="#18d2c5" stroke-width="6" stroke-linecap="round"/>
+                <path d="M236 120 H285 M236 137 H268" stroke="#c91f26" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="210" cy="247" r="12" fill="#18d2c5"/>
+                <circle cx="309" cy="247" r="12" fill="#18d2c5"/>
+                <rect x="194" y="236" width="31" height="22" rx="5" fill="none" stroke="#171717" stroke-width="5"/>
+                <rect x="294" y="236" width="31" height="22" rx="5" fill="none" stroke="#171717" stroke-width="5"/>
+                <path d="M225 247 H294" stroke="#171717" stroke-width="5"/>
+                <circle cx="165" cy="282" r="25" fill="#ff6d6d" opacity=".9"/>
+                <circle cx="355" cy="282" r="25" fill="#ff6d6d" opacity=".9"/>
+                <path d="M214 316 Q260 350 309 316" fill="none" stroke="#7b2520" stroke-width="9" stroke-linecap="round"/>
+                <path d="M234 317 V336 M260 325 V345 M286 317 V336" stroke="#fff" stroke-width="4"/>
+                <path d="M122 252 C102 238, 103 207, 126 197" fill="none" stroke="#c91f26" stroke-width="9" stroke-linecap="round"/>
+                <path d="M398 252 C419 238, 416 207, 394 197" fill="none" stroke="#c91f26" stroke-width="9" stroke-linecap="round"/>
+                <text x="260" y="472" class="svg-label" text-anchor="middle" font-size="22" fill="#c91f26">AI WANGZAI</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="concept-side">
+            <div class="progress-card">
+              <strong id="progressText">已认识 0/11 个核心概念</strong>
+              <div class="meter" aria-hidden="true"><span id="progressBar"></span></div>
+            </div>
+            <div class="concept-list" id="conceptList"></div>
+          </aside>
+        </div>
+
+        <h2 class="section-title">进阶概念补给站</h2>
+        <p class="section-lead">这些不是长在身上的器官，更像旺仔背包里的装备卡。点一下，卡片会翻面。</p>
+        <div class="supply-grid" id="supplyGrid"></div>
+      </section>
+
+      <section class="section" id="tab-hr" role="tabpanel">
+        <h2 class="section-title">Tab 2：AI 在人力工作中怎么上岗</h2>
+        <p class="section-lead">我的定位不是“替人类按掉工牌”，而是把重复、琐碎、需要快速整理的信息劳动先接住，让同事把精力留给判断、沟通和创造。</p>
+
+        <div class="work-grid">
+          <article class="info-card">
+            <h3>AI 员工：有岗位感的数字同事</h3>
+            <p>AI 员工可以理解成由 AI 驱动的虚拟角色：它有明确职责、知道自己服务哪个流程，也能被配置成客服、招聘助理、数据整理员、培训内容小编等不同岗位。它不只是聊天窗口，而是被放进具体工作流里的“能办事的人设”。真正成熟的 AI 员工通常会绑定知识库、工具权限、审批规则和日志记录，而不是只靠模型裸聊。</p>
+          </article>
+          <article class="info-card">
+            <h3>AI 增效：让人更快，不是让人消失</h3>
+            <p>在人力工作里，AI 更适合先做“初稿、整理、检索、归纳、提醒、格式化、跨系统搬运”。最终的判断、敏感沟通和组织关系处理，仍然需要人来把关。简单说：AI 负责把资料端上桌，人负责决定这顿饭怎么吃。</p>
+          </article>
+        </div>
+
+        <h2 class="section-title">HR AI 落地三层</h2>
+        <div class="work-grid">
+          <article class="info-card">
+            <h3>第一层：个人效率助手</h3>
+            <p>先从低风险、高频、容易验收的任务开始，例如改写通知、整理会议纪要、生成培训问答、把访谈内容归类。这个阶段的重点是让每位同事学会给清楚的 Prompt，并建立“AI 初稿，人类定稿”的协作习惯。</p>
+          </article>
+          <article class="info-card">
+            <h3>第二层：流程自动化助手</h3>
+            <p>当任务有固定输入、固定规则、固定输出时，可以接入表格、文档、知识库、日历或 HR 系统。AI 负责读取材料、调用工具、生成结果，人负责审批关键动作，比如发送正式邮件、更新员工数据或触发流程。</p>
+          </article>
+          <article class="info-card">
+            <h3>第三层：岗位型数字员工</h3>
+            <p>再往后，AI 会拥有更明确的岗位边界：它知道服务对象、服务流程、可调用工具、必须升级给人的场景。比如“招聘协调员”可以约面试、同步候选人状态、生成面试官提醒，但不能私自做录用决定。</p>
+          </article>
+          <article class="info-card">
+            <h3>底线：权限、审计、复核</h3>
+            <p>HR 场景天然涉及隐私、公平和合规。越接近真实系统操作，越需要最小权限、操作留痕、敏感信息脱敏、关键节点人工确认，以及清楚的失败兜底机制。</p>
+          </article>
+        </div>
+
+        <h2 class="section-title">人力场景速查盘</h2>
+        <div class="scene-list">
+          <div class="scene">会议纪要自动生成</div>
+          <div class="scene">简历初筛与岗位匹配</div>
+          <div class="scene">员工制度问答机器人</div>
+          <div class="scene">培训材料与测验题生成</div>
+          <div class="scene">入离调转数据报表自动化</div>
+          <div class="scene">满意度反馈归纳与风险提示</div>
+        </div>
+
+        <h2 class="section-title">部门工牌墙</h2>
+        <p class="section-lead">以下是几位“AI 新同事”的拟人化工牌。这里只使用文字称呼和原创卡通头像，不使用任何真实产品 LOGO。</p>
+        <div class="roster">
+          <article class="employee-card">
+            <div class="avatar">📚</div>
+            <h3>豆老师</h3>
+            <p><strong>职位：</strong>知识整理讲师</p>
+            <p><strong>擅长：</strong>把长资料变短、把散点变大纲、把口语变成培训稿。</p>
+            <p><strong>宣言：</strong>“给我一堆材料，还你一份能讲清楚的课件。”</p>
+          </article>
+          <article class="employee-card">
+            <div class="avatar">🌙</div>
+            <h3>Kimi 老师</h3>
+            <p><strong>职位：</strong>长文档阅读搭子</p>
+            <p><strong>擅长：</strong>读制度、合同、访谈纪要，抓重点、找矛盾、做摘要。</p>
+            <p><strong>宣言：</strong>“文档再长，也先别慌，我帮你折成小册子。”</p>
+          </article>
+          <article class="employee-card">
+            <div class="avatar">🪪</div>
+            <h3>AI HRBP 小旺</h3>
+            <p><strong>职位：</strong>组织信息助理</p>
+            <p><strong>擅长：</strong>整理团队画像、追踪关键问题、生成沟通准备清单。</p>
+            <p><strong>宣言：</strong>“我先把数据和背景铺好，你来做真正的判断。”</p>
+          </article>
+          <article class="employee-card">
+            <div class="avatar">🧾</div>
+            <h3>报表小助手</h3>
+            <p><strong>职位：</strong>数据跑腿员</p>
+            <p><strong>擅长：</strong>固定报表、异常提醒、跨表汇总、把数字翻译成人话。</p>
+            <p><strong>宣言：</strong>“别再手动复制粘贴了，让我先跑一圈。”</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="tab-history" role="tabpanel">
+        <h2 class="section-title">Tab 3：AI 发展简史 & 未来展望</h2>
+        <p class="section-lead">用旺仔进化来记：从“只会回答”，到“能用工具”，再到“会规划执行”，最后进入真实工作流，成为能协作交付结果的数字同事。</p>
+        <div class="timeline">
+          <div class="timeline-nav" role="tablist" aria-label="AI 发展阶段">
+            <button class="time-btn" aria-selected="true" data-time="0">1. 对话式 AI</button>
+            <button class="time-btn" aria-selected="false" data-time="1">2. 工具调用</button>
+            <button class="time-btn" aria-selected="false" data-time="2">3. Agent 智能体</button>
+            <button class="time-btn" aria-selected="false" data-time="3">4. 数字同事</button>
+            <button class="time-btn" aria-selected="false" data-time="4">5. 未来展望</button>
+          </div>
+          <article class="timeline-detail" id="timelineDetail"></article>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal" id="conceptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-title">
+          <div>
+            <h3 id="modalTitle"></h3>
+            <small id="modalEnglish"></small>
+          </div>
+          <button class="close-btn" id="closeModal" aria-label="关闭">×</button>
+        </div>
+        <div class="quote" id="modalAnalogy"></div>
+        <p id="modalDetail"></p>
+        <div class="detail-grid">
+          <div class="detail-note"><strong>在人力工作里</strong><span id="modalUse"></span></div>
+          <div class="detail-note"><strong>使用时注意</strong><span id="modalCaution"></span></div>
+        </div>
+        <div class="summary" id="modalSummary"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+
+    const introSteps = [
+      {
+        title: "今天，我们人力部门来了一位新同事。",
+        text: "他是谁呢？🤔"
+      },
+      {
+        title: "这是谁呢？",
+        text: "先看头像，别急着抢答。",
+        art: "rice"
+      },
+      {
+        title: "这是旺仔，是「饭桶」版本 🍚",
+        text: "专注干饭，从不摸鱼。"
+      },
+      {
+        title: "这又是谁呢？",
+        text: "头顶奶瓶元素，只是原创卡通致意，不使用任何真实品牌图形。",
+        art: "milk"
+      },
+      {
+        title: "这是「牛奶版」旺仔 🥛",
+        text: "能量补给到位，但今天还不是他上岗。"
+      },
+      {
+        title: "不过，今天我们真正的新同事……",
+        text: "都不是他们，而是这位——人工智能版旺仔！",
+        art: "ai",
+        enter: true
+      }
+    ];
+
+    const conceptData = [
+      { id: "prompt", n: "1", x: "49%", y: "49%", title: "Prompt", cn: "提示词", analogy: "你对我说的话，就是我的开工指令。", detail: "Prompt 是用户给 AI 的输入，可以包含目标、背景、约束、输出格式、语气和示例。好的提示词不是“越玄越好”，而是把任务说清楚：你是谁、要解决什么、参考什么、最后交付成什么样。它会显著影响回答质量，但不能替代事实来源和业务判断。", use: "写招聘 JD、生成面试题、整理培训提纲时，可以用“角色 + 任务 + 材料 + 格式 + 标准”的结构给我派活。", caution: "不要把敏感员工信息随手塞进提示词；涉及制度、薪酬、劳动关系等内容，要让专业同事复核。", summary: "一句话：Prompt 决定旺仔听到什么、按什么工作标准开工。" },
+      { id: "token", n: "2", x: "50%", y: "53%", title: "Token", cn: "词元", analogy: "我不是整句吞饭，而是一口一口嚼成小颗粒。", detail: "Token 是模型处理文字时的基本颗粒，中文里常接近字或词片段，英文里可能是词或词的一部分。模型读入材料、思考上下文、吐出回答，都会消耗 token。材料越长、要求越复杂，计算量、延迟和成本通常越高。", use: "让 AI 读长制度或访谈纪要前，先要求它抽取目录、关键段落和问题清单，可以减少无效 token 消耗。", caution: "不要误以为“字数 = token 数”。不同语言、标点、表格和代码都会影响 token 切分。", summary: "一句话：Token 是旺仔理解和说话时咀嚼出来的文字颗粒，也决定了一部分成本。" },
+      { id: "llm", n: "3", x: "50%", y: "26%", title: "LLM", cn: "大语言模型", analogy: "这是我的超级大脑，靠大量语料训练出语言能力。", detail: "LLM 会根据上下文预测接下来更合适的内容，因此能写作、总结、翻译、问答和一定程度的推理。它学到的是语言模式、知识关联和任务范式，不等于内置一个实时更新的企业数据库。遇到最新政策、公司内部制度或高风险结论时，需要检索、工具和人工确认一起配合。", use: "适合做 HR 文案初稿、政策解释草稿、员工问答、访谈纪要总结和培训内容改写。", caution: "LLM 很会把话说顺，但说顺不等于一定正确；越像正式结论，越要检查来源。", summary: "一句话：LLM 是旺仔理解语言、生成内容和组织表达的大脑本体。" },
+      { id: "context", n: "4", x: "50%", y: "63%", title: "Context", cn: "上下文", analogy: "我的记事围巾越长，一次对话里能挂住的内容越多。", detail: "Context 是模型当前回答时能参考的对话、文档、系统指令和工具结果范围。它像临时工作台：放得下的材料可以一起考虑，放不下或太早的信息可能被挤出去。长任务里，分阶段总结、明确当前目标，会比一直堆材料更稳定。", use: "做员工调研分析时，可以先让 AI 汇总访谈主题，再把阶段性结论作为新的上下文继续深挖。", caution: "上下文不是永久记忆；换窗口、换任务或材料过长时，模型可能忘掉前面细节。", summary: "一句话：Context 是旺仔这一轮工作能临时看见、记住和参考的范围。" },
+      { id: "memory", n: "5", x: "39%", y: "80%", title: "Memory", cn: "记忆", analogy: "重要信息会被我放进小背包，下次见面还能拿出来。", detail: "Memory 指跨对话保存的偏好、背景或长期信息，比如常用输出风格、项目名称、团队术语。它能减少重复交代，让 AI 更像持续协作的同事。但记忆需要可管理、可删除、可校正，否则旧信息会误导新任务。", use: "可以记住部门材料偏好，比如“培训文案要轻松但不油腻”“表格汇总先给结论再给明细”。", caution: "不应保存身份证号、薪酬明细、绩效隐私等敏感个人信息；记忆也要定期清理。", summary: "一句话：Memory 是旺仔跨会话保存长期偏好的小背包。" },
+      { id: "rag", n: "6", x: "75%", y: "56%", title: "RAG", cn: "检索增强生成", analogy: "我不确定时先去图书馆查资料，再回来回答。", detail: "RAG 会先从外部知识库、制度文档、FAQ 或搜索系统里检索相关片段，再把这些材料交给模型组织成回答。它让 AI 能使用最新或内部知识，也能减少凭空编造。效果取决于文档质量、切分方式、检索准确率和答案是否标明依据。", use: "员工问制度、假期、报销、入职流程时，RAG 可以先查公司知识库，再生成更贴近内部规则的答复。", caution: "检索到错误或过期文档时，答案也会被带偏；知识库维护同样重要。", summary: "一句话：RAG 是旺仔边查可信资料边回答的图书馆借书卡。" },
+      { id: "function", n: "7", x: "25%", y: "57%", title: "Function Calling", cn: "函数调用", analogy: "我不只会说，还能拿工具真的做事。", detail: "Function Calling 让模型把自然语言意图转换成结构化参数，再调用确定性的外部工具，比如查日历、算薪资模拟、拉报表、发起审批。模型负责理解“你想干什么”，工具负责按规则执行“怎么干”。这让 AI 从聊天进入业务流程。", use: "可以把“帮我统计本月入职人数并生成摘要”变成查询表格、计算指标、输出报告的连续动作。", caution: "涉及发邮件、改数据、发审批等有后果的动作，要设置权限和确认环节。", summary: "一句话：Function Calling 是旺仔把话变成工具动作的手。" },
+      { id: "mcp", n: "8", x: "30%", y: "72%", title: "MCP", cn: "模型上下文协议", analogy: "我腰上的标准接口，插上新工具就能按规范使用。", detail: "MCP 可以理解为模型连接外部工具、文件、数据库和业务系统的一套通用接口协议。它把“这个工具能做什么、需要什么参数、返回什么结果”讲清楚，让 AI 更容易安全地调用。对企业来说，它能减少每接一个系统都重新定制的成本。", use: "HR 系统、知识库、日历、表格、文档工具都可以通过标准接口变成 AI 可调用的能力。", caution: "接口越多，权限边界越重要；不是所有数据源都应该默认开放给 AI。", summary: "一句话：MCP 是旺仔连接工具和数据源的标准插口。" },
+      { id: "agent", n: "9", x: "50%", y: "82%", title: "Agent", cn: "智能体", analogy: "我从坐着答题，进化成会拆任务、会跑腿的打工人。", detail: "Agent 不只是回答一句话，而是能围绕目标拆解步骤、选择工具、观察结果、修正计划并继续执行。它适合多步骤任务，例如从资料收集到报告生成，再到检查格式。Agent 的关键不是“更像人”，而是有目标、状态、工具和反馈循环。", use: "例如“做一份招聘复盘”：先读取数据，再找异常，再总结渠道效果，最后生成汇报稿。", caution: "Agent 越自主，越需要限制可操作范围，并记录它做过什么。", summary: "一句话：Agent 是能围绕目标连续规划和行动的旺仔。" },
+      { id: "skill", n: "10", x: "58%", y: "72%", title: "Skill", cn: "技能", analogy: "我穿上不同制服，就能变成不同领域的专业旺仔。", detail: "Skill 是为某类任务沉淀的专用流程、知识、模板和工具组合。它让 AI 做事时更稳定，比如写公文有公文套路，做表格有表格检查步骤，评审设计有评审维度。技能不是让模型变万能，而是把经验变成可复用的工作方法。", use: "可以为“招聘周报”“培训课件”“员工问答”“制度解读”分别配置不同技能。", caution: "技能要定期更新，否则旧模板、旧口径会被反复复用。", summary: "一句话：Skill 是旺仔上岗前穿好的专业装备和操作手册。" },
+      { id: "harness", n: "11", x: "50%", y: "92%", title: "Harness", cn: "脚手架/运行框架", analogy: "你看见我在跑，其实背后有一整套骨架在撑着。", detail: "Harness 是 AI 应用外层的运行框架，包括任务循环、上下文管理、工具调度、权限控制、错误处理、日志审计和结果展示。单个模型像发动机，Harness 像整辆车的底盘和控制系统。要把 AI 放进真实工作流，光有模型不够，必须有可靠的运行框架。", use: "企业内部 AI 员工要稳定处理请求、调用系统、记录过程、失败重试，就离不开这层框架。", caution: "没有 Harness 的 AI 很容易“聊得很好，落地很乱”；上线前要设计流程和兜底机制。", summary: "一句话：Harness 是支撑旺仔站起来、跑起来、交付结果的系统骨架。" }
+    ];
+
+    const supplyData = [
+      { id: "temperature", icon: "🌡️", title: "Temperature", cn: "温度参数", text: "控制我说话是稳重还是发散。温度低更像按制度答题，适合事实问答和规范说明；温度高更像头脑风暴，适合标题创意和活动方案，但也更容易跑偏。" },
+      { id: "hallucination", icon: "😎", title: "Hallucination", cn: "幻觉", text: "我有时会一本正经地编不存在的事实，因为模型是在生成“像正确答案的文本”，不是天然连接真相数据库。重要内容要用 RAG、引用来源、规则校验和人工审核来压住风险。" },
+      { id: "fine-tuning", icon: "🏋️", title: "Fine-tuning", cn: "微调", text: "通才旺仔进特训营，针对某类口径、格式或专业任务多练一阵。它能让模型更稳定地模仿企业风格或业务标签，但不能替代实时知识库，也不适合频繁更新的小知识。" },
+      { id: "multimodal", icon: "🎧", title: "Multimodal", cn: "多模态", text: "不只读文字，还能看图、听声音、理解视频。比如读取海报里的文字、理解培训截图、分析会议音频，多种感官一起协作，AI 才更接近真实办公场景。" },
+      { id: "reasoning", icon: "📝", title: "Reasoning / CoT", cn: "推理/思维链", text: "难题先拆步骤再回答，像在草稿纸上演算。对排查原因、比较方案、做决策建议有帮助；但推理过程要服务结论，不能把看起来很长的步骤当作正确性的证明。" },
+      { id: "embedding", icon: "🗂️", title: "Embedding", cn: "向量/嵌入", text: "把句子和概念变成数字坐标。意思相近的内容会靠得更近，所以可以做相似问题匹配、知识库检索、简历与岗位匹配；但相似不等于完全正确，仍要看业务规则。" },
+      { id: "guardrails", icon: "🚧", title: "Guardrails", cn: "安全护栏", text: "回答和行动前先过安全闸门，减少危险、违规、歧视性或明显不合适的输出。在 HR 场景里，它尤其适合保护隐私、控制权限、提示敏感劳动关系问题需要人工介入。" },
+      { id: "multi-agent", icon: "👥", title: "Multi-Agent", cn: "多智能体协作", text: "多个小旺仔分工协作：研究员查资料，写手出初稿，审稿员找漏洞，执行员跑工具。复杂任务可以更清楚，但也要防止角色太多导致成本高、结论互相甩锅。" },
+      { id: "system-prompt", icon: "🕶️", title: "System Prompt", cn: "系统提示词", text: "我上岗前收到的隐藏工作守则，决定基本人设、工作边界、语气和禁止事项。它比普通用户提示词更像岗位说明书，但仍需要配合工具权限和安全策略。" },
+      { id: "streaming", icon: "⌨️", title: "Streaming", cn: "流式输出", text: "回答不是憋完整段再端出来，而是像打字机一样逐步吐字。用户能更快看到进展，适合长文生成、实时客服和会议纪要；但中途内容可能还没完全定稿。" },
+      { id: "sandbox", icon: "🏖️", title: "Sandbox", cn: "沙箱环境", text: "先在隔离小游乐场里试跑，出错也不影响真实系统。适合测试代码、工具动作、批量数据处理和高风险流程，是把 AI 从演示带到生产前的一道缓冲带。" }
+    ];
+
+    const timelineData = [
+      {
+        title: "对话式 AI 阶段",
+        subtitle: "早期旺仔：只会张嘴说话",
+        art: "talk",
+        points: ["擅长一问一答、总结、改写、翻译。", "像一位知识渊博的助手，但不会主动进入系统办事。", "关键限制：答案需要核验，行动能力弱。"]
+      },
+      {
+        title: "具备工具调用能力阶段",
+        subtitle: "旺仔开始长出手",
+        art: "tool",
+        points: ["AI 可以调用外部工具：查资料、算数据、读文件、发起简单动作。", "模型负责理解意图，工具负责执行确定动作。", "这一步让 AI 从“会说”迈向“能做一点事”。"]
+      },
+      {
+        title: "Agent 智能体阶段",
+        subtitle: "旺仔学会自己跑腿",
+        art: "agent",
+        points: ["AI 能拆任务、规划步骤、选择工具、观察结果并继续推进。", "适合多步骤工作，例如整理资料、生成报告、检查问题。", "越能行动，越需要权限控制、日志记录和人工确认。"]
+      },
+      {
+        title: "职场协作伙伴阶段（数字同事阶段）",
+        subtitle: "旺仔正式拥有工牌",
+        art: "badge",
+        points: ["AI 深度嵌入 IM、邮箱、文档、表格、知识库和业务系统，和人类一起交付结果。", "WorkBuddy 可以作为这一阶段的代表产品/形态之一，但不代表全部，也不是这个阶段的唯一官方定义。", "同类形态还包括企业内的 AI Copilot 类办公助手，以及专注 HR、财务、客服等场景的垂直数字员工平台。", "共性特征：AI 从单纯回答问题，进化为嵌入真实工作流、和人类同事协同交付结果。"]
+      },
+      {
+        title: "未来展望阶段",
+        subtitle: "畅想：一支会协作的旺仔小队",
+        art: "future",
+        points: ["展望方向之一：多智能体协作团队，分别承担研究、执行、复核和沟通。", "展望方向之二：AI 与人类组成混合组织，人负责目标、价值判断和关系管理，AI 负责高频执行与信息处理。", "展望方向之三：AI 自主管理部分项目流程，但需要透明边界、审计机制和人类兜底。"]
+      }
+    ];
+
+    let introIndex = 0;
+    const seen = new Set();
+    const customIntroImages = { rice: null, milk: null };
+
+    function characterSvg(type) {
+      if (customIntroImages[type]) {
+        return `<div class="custom-character" aria-label="已插入的自定义旺仔图片"><img src="${customIntroImages[type]}" alt="自定义旺仔图片"></div>`;
+      }
+      const milkHat = type === "milk" ? "<rect x='144' y='24' width='72' height='70' rx='8' fill='#fff' stroke='#c91f26' stroke-width='5'/><path d='M144 48 L180 26 L216 48' fill='#ffe4ce' stroke='#c91f26' stroke-width='5'/><text x='180' y='70' text-anchor='middle' font-size='18' class='svg-label' fill='#ee352f'>MILK</text>" : "";
+      const chip = type === "ai" ? "<rect x='132' y='28' width='96' height='48' rx='8' fill='#ffc83d' stroke='#c91f26' stroke-width='5'/><path d='M150 28 V8 M180 28 V0 M210 28 V8 M132 52 H105 M228 52 H255' stroke='#18d2c5' stroke-width='6' stroke-linecap='round'/><circle cx='144' cy='150' r='10' fill='#18d2c5'/><circle cx='216' cy='150' r='10' fill='#18d2c5'/>" : "";
+      const rice = type === "rice" ? "<ellipse cx='180' cy='54' rx='78' ry='34' fill='#fff' stroke='#c91f26' stroke-width='5'/><circle cx='145' cy='52' r='8' fill='#f5eadc'/><circle cx='180' cy='42' r='8' fill='#f5eadc'/><circle cx='212' cy='55' r='8' fill='#f5eadc'/>" : "";
+      return `<div class="character-wrap"><svg viewBox="0 0 360 360" role="img" aria-label="原创卡通旺仔头像">
+        <path d="M88 302 C115 246, 246 246, 273 302 C238 338, 125 338, 88 302Z" fill="${type === "ai" ? "#ffe6cc" : "#fff7e8"}" stroke="#c91f26" stroke-width="6"/>
+        <circle cx="180" cy="170" r="98" fill="#ffe1bd" stroke="#c91f26" stroke-width="7"/>
+        <path d="M92 158 C118 78, 244 72, 269 158 C223 130, 157 127, 92 158Z" fill="#171717"/>
+        ${rice}${milkHat}${chip}
+        <circle cx="141" cy="180" r="11" fill="${type === "ai" ? "#18d2c5" : "#171717"}"/>
+        <circle cx="219" cy="180" r="11" fill="${type === "ai" ? "#18d2c5" : "#171717"}"/>
+        <circle cx="118" cy="205" r="22" fill="#ff6767" opacity=".9"/>
+        <circle cx="242" cy="205" r="22" fill="#ff6767" opacity=".9"/>
+        <path d="M137 232 Q180 264 224 232" fill="none" stroke="#7b2520" stroke-width="9" stroke-linecap="round"/>
+        ${type === "ai" ? "<path d='M132 284 H228 M180 264 V322' stroke='#18d2c5' stroke-width='5' opacity='.7'/>" : ""}
+      </svg></div>`;
+    }
+
+    function imageReplaceControls(type) {
+      if (!["rice", "milk"].includes(type)) return "";
+      const label = type === "rice" ? "饭桶版旺仔" : "牛奶版旺仔";
+      return `
+        <div class="replace-panel" data-replace-panel="${type}">
+          <button class="replace-btn" data-upload="${type}" type="button">插入图片替换${label}</button>
+          <button class="reset-btn" data-reset-image="${type}" type="button">恢复默认插画</button>
+          <span class="upload-hint">图片只在当前浏览器本地预览，不会上传；建议使用正方形头像图。</span>
+          <input id="upload-${type}" data-file-input="${type}" type="file" accept="image/*" hidden>
+        </div>
+      `;
+    }
+
+    function renderIntro() {
+      const step = introSteps[introIndex];
+      const stepEl = $("#introStep");
+      stepEl.innerHTML = `
+        ${step.art ? characterSvg(step.art) : ""}
+        ${step.art ? imageReplaceControls(step.art) : ""}
+        <h1>${step.title}</h1>
+        <p>${step.text}</p>
+        ${step.enter ? '<button class="enter-btn" id="enterBtn">进入旺仔的世界 →</button>' : '<button class="round-next" id="nextIntro" aria-label="下一步">›</button>'}
+      `;
+      const next = $("#nextIntro");
+      const enter = $("#enterBtn");
+      if (next) next.addEventListener("click", () => { introIndex += 1; renderIntro(); });
+      if (enter) enter.addEventListener("click", () => $("#intro").classList.add("is-hidden"));
+      $$("[data-upload]", stepEl).forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          $(`#upload-${button.dataset.upload}`).click();
+        });
+      });
+      $$("[data-file-input]", stepEl).forEach(input => {
+        input.addEventListener("change", event => {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const type = input.dataset.fileInput;
+          if (customIntroImages[type]) URL.revokeObjectURL(customIntroImages[type]);
+          customIntroImages[type] = URL.createObjectURL(file);
+          renderIntro();
+        });
+      });
+      $$("[data-reset-image]", stepEl).forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          const type = button.dataset.resetImage;
+          if (customIntroImages[type]) URL.revokeObjectURL(customIntroImages[type]);
+          customIntroImages[type] = null;
+          renderIntro();
+        });
+      });
+      const art = $(".character-wrap, .custom-character", stepEl);
+      if (art && !step.enter) art.addEventListener("click", () => { introIndex += 1; renderIntro(); });
+    }
+
+    function renderConcepts() {
+      const canvas = $("#bodyCanvas");
+      conceptData.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "hotspot";
+        btn.style.setProperty("--x", item.x);
+        btn.style.setProperty("--y", item.y);
+        btn.textContent = item.n;
+        btn.setAttribute("aria-label", `查看 ${item.title} ${item.cn}`);
+        btn.dataset.id = item.id;
+        btn.addEventListener("click", () => openConcept(item.id));
+        canvas.appendChild(btn);
+      });
+      $("#conceptList").innerHTML = conceptData.map(item => (
+        `<button class="concept-chip" data-id="${item.id}">${item.n}. ${item.title}<br><small>${item.cn}</small></button>`
+      )).join("");
+      $$(".concept-chip").forEach(btn => btn.addEventListener("click", () => openConcept(btn.dataset.id)));
+    }
+
+    function openConcept(id) {
+      const item = conceptData.find(c => c.id === id);
+      if (!item) return;
+      seen.add(id);
+      $("#modalTitle").textContent = item.cn;
+      $("#modalEnglish").textContent = item.title;
+      $("#modalAnalogy").textContent = `旺仔说：${item.analogy}`;
+      $("#modalDetail").textContent = item.detail;
+      $("#modalUse").textContent = item.use;
+      $("#modalCaution").textContent = item.caution;
+      $("#modalSummary").textContent = item.summary;
+      $("#conceptModal").classList.add("is-open");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = seen.size;
+      $("#progressText").textContent = `已认识 ${count}/11 个核心概念`;
+      $("#progressBar").style.width = `${count / conceptData.length * 100}%`;
+      $$(".hotspot, .concept-chip").forEach(el => el.classList.toggle("is-seen", seen.has(el.dataset.id)));
+      if (count === conceptData.length && !window.__celebrated) {
+        window.__celebrated = true;
+        celebrate();
+      }
+    }
+
+    function celebrate() {
+      const confetti = $("#confetti");
+      confetti.innerHTML = "";
+      const colors = ["#ee352f", "#ffc83d", "#18d2c5", "#4f7cff", "#ffffff"];
+      for (let i = 0; i < 70; i += 1) {
+        const bit = document.createElement("span");
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = `${Math.random() * .8}s`;
+        bit.style.transform = `rotate(${Math.random() * 180}deg)`;
+        confetti.appendChild(bit);
+      }
+      confetti.classList.add("is-on");
+      $("#toast").classList.add("is-show");
+      setTimeout(() => confetti.classList.remove("is-on"), 2400);
+      setTimeout(() => $("#toast").classList.remove("is-show"), 3200);
+    }
+
+    function renderSupply() {
+      $("#supplyGrid").innerHTML = supplyData.map(item => `
+        <div class="flip-card" id="supply-${item.id}" data-supply-id="${item.id}">
+          <button aria-label="翻开 ${item.title} ${item.cn}">
+            <span class="card-face">
+              <span class="gear-icon">${item.icon}</span>
+              <strong>${item.title}<br><small>${item.cn}</small></strong>
+              <small>点击翻面查看旺仔解释</small>
+            </span>
+            <span class="card-face card-back">
+              <strong>${item.title} ${item.cn}</strong>
+              <span>${item.text}</span>
+            </span>
+          </button>
+        </div>
+      `).join("");
+      $$(".flip-card button").forEach(button => {
+        button.addEventListener("click", () => button.parentElement.classList.toggle("is-flipped"));
+      });
+    }
+
+    function setActiveTab(tab) {
+      $$(".tab-btn").forEach(button => {
+        button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+      });
+      $$(".section").forEach(section => {
+        section.classList.toggle("active", section.id === `tab-${tab}`);
+      });
+    }
+
+    function closeQuickIndexOnMobile() {
+      if (window.matchMedia("(max-width: 920px)").matches) {
+        $("#quickIndex").classList.remove("is-open");
+        $("#quickToggle").setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function renderQuickIndex() {
+      const groups = [
+        {
+          title: "核心 11 个",
+          items: conceptData.map(item => ({
+            type: "core",
+            id: item.id,
+            label: `${item.title} / ${item.cn}`,
+            search: `${item.title} ${item.cn} ${item.detail} ${item.use} ${item.caution}`
+          }))
+        },
+        {
+          title: "进阶装备",
+          items: supplyData.map(item => ({
+            type: "supply",
+            id: item.id,
+            label: `${item.title} / ${item.cn}`,
+            search: `${item.title} ${item.cn} ${item.text}`
+          }))
+        }
+      ];
+      $("#quickGroups").innerHTML = groups.map(group => `
+        <div class="quick-group" data-quick-group>
+          <div class="quick-group-title">${group.title}</div>
+          ${group.items.map(item => `
+            <button class="quick-item" data-index-type="${item.type}" data-index-id="${item.id}" data-search="${item.search.toLowerCase()}">${item.label}</button>
+          `).join("")}
+        </div>
+      `).join("");
+      $$(".quick-item").forEach(button => {
+        button.addEventListener("click", () => jumpToConcept(button.dataset.indexType, button.dataset.indexId));
+      });
+    }
+
+    function jumpToConcept(type, id) {
+      setActiveTab("concepts");
+      $$(".quick-item").forEach(item => item.classList.toggle("is-active", item.dataset.indexId === id));
+      if (type === "core") {
+        document.querySelector("#tab-concepts").scrollIntoView({ behavior: "smooth", block: "start" });
+        window.setTimeout(() => openConcept(id), 280);
+      } else {
+        const card = $(`#supply-${id}`);
+        if (!card) return;
+        card.classList.add("is-flipped");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      closeQuickIndexOnMobile();
+    }
+
+    function initQuickIndex() {
+      renderQuickIndex();
+      $("#quickToggle").addEventListener("click", () => {
+        const index = $("#quickIndex");
+        const willOpen = !index.classList.contains("is-open");
+        index.classList.toggle("is-open", willOpen);
+        $("#quickToggle").setAttribute("aria-expanded", String(willOpen));
+      });
+      $("#quickClose").addEventListener("click", closeQuickIndexOnMobile);
+      $("#quickSearch").addEventListener("input", event => {
+        const query = event.target.value.trim().toLowerCase();
+        let visibleCount = 0;
+        $$(".quick-item").forEach(item => {
+          const visible = !query || item.dataset.search.includes(query) || item.textContent.toLowerCase().includes(query);
+          item.style.display = visible ? "" : "none";
+          if (visible) visibleCount += 1;
+        });
+        $$("#quickGroups [data-quick-group]").forEach(group => {
+          const hasVisible = Array.from(group.querySelectorAll(".quick-item")).some(item => item.style.display !== "none");
+          group.style.display = hasVisible ? "" : "none";
+        });
+        $("#quickEmpty").style.display = visibleCount ? "none" : "block";
+      });
+    }
+
+    function initSpeech() {
+      const text = "大家好，我是你们的新同事，AI 小小旺，很高兴认识你。";
+      const button = $("#speakBtn");
+      const bubble = $("#speechBubble");
+      const showFallback = () => {
+        bubble.textContent = `语音不可用，给你文字版：${text}`;
+        bubble.classList.add("is-show");
+        window.setTimeout(() => bubble.classList.remove("is-show"), 5200);
+      };
+      button.addEventListener("click", () => {
+        const synth = window.speechSynthesis;
+        const Utterance = window.SpeechSynthesisUtterance;
+        if (!synth || !Utterance) {
+          showFallback();
+          return;
+        }
+        if (synth.speaking) synth.cancel();
+        const utterance = new Utterance(text);
+        utterance.lang = "zh-CN";
+        utterance.rate = 1;
+        utterance.pitch = 1.08;
+        button.classList.add("is-speaking");
+        button.textContent = "■";
+        bubble.textContent = text;
+        bubble.classList.add("is-show");
+        utterance.onend = utterance.onerror = () => {
+          button.classList.remove("is-speaking");
+          button.textContent = "▶";
+          window.setTimeout(() => bubble.classList.remove("is-show"), 1800);
+        };
+        try {
+          synth.speak(utterance);
+        } catch (error) {
+          button.classList.remove("is-speaking");
+          button.textContent = "▶";
+          showFallback();
+        }
+      });
+    }
+
+    function renderTimeline(index = 0) {
+      const item = timelineData[index];
+      const art = timelineArt(item.art);
+      $("#timelineDetail").innerHTML = `
+        <div>${art}</div>
+        <div>
+          <h3>${item.title}</h3>
+          <p><strong>${item.subtitle}</strong></p>
+          <ul>${item.points.map(point => `<li>${point}</li>`).join("")}</ul>
+        </div>
+      `;
+      $$(".time-btn").forEach((btn, i) => btn.setAttribute("aria-selected", String(i === index)));
+    }
+
+    function timelineArt(type) {
+      const extras = {
+        talk: "<path d='M132 255 Q180 285 228 255' fill='none' stroke='#7b2520' stroke-width='9' stroke-linecap='round'/><rect x='238' y='105' width='86' height='48' rx='8' fill='#fff' stroke='#4f7cff' stroke-width='5'/><path d='M260 153 L244 175 L285 153' fill='#fff' stroke='#4f7cff' stroke-width='5'/>",
+        tool: "<path d='M88 262 L48 300' stroke='#c91f26' stroke-width='14' stroke-linecap='round'/><rect x='30' y='288' width='58' height='28' rx='8' fill='#ffc83d' stroke='#c91f26' stroke-width='4'/>",
+        agent: "<path d='M116 308 C145 342 205 340 236 305' fill='none' stroke='#4f7cff' stroke-width='14' stroke-linecap='round'/><path d='M230 303 L264 314 L235 334' fill='#4f7cff'/>",
+        badge: "<rect x='125' y='252' width='110' height='72' rx='8' fill='#fff' stroke='#c91f26' stroke-width='5'/><text x='180' y='294' text-anchor='middle' font-size='22' class='svg-label' fill='#ee352f'>工牌</text>",
+        future: "<circle cx='92' cy='116' r='28' fill='#ffe1bd' stroke='#c91f26' stroke-width='4'/><circle cx='268' cy='116' r='28' fill='#ffe1bd' stroke='#c91f26' stroke-width='4'/><path d='M92 145 C124 178 236 178 268 145' fill='none' stroke='#18d2c5' stroke-width='5'/>"
+      }[type] || "";
+      return `<svg viewBox="0 0 360 360" width="100%" role="img" aria-label="旺仔进化缩略图">
+        <circle cx="180" cy="180" r="150" fill="#fff6e8" stroke="#ee352f" stroke-width="6"/>
+        <path d="M94 304 C120 248, 240 248, 266 304 C232 334, 126 334, 94 304Z" fill="#fff1dc" stroke="#c91f26" stroke-width="6"/>
+        <circle cx="180" cy="170" r="82" fill="#ffe1bd" stroke="#c91f26" stroke-width="6"/>
+        <path d="M105 158 C126 92, 233 88, 255 158 C218 132, 154 130, 105 158Z" fill="#171717"/>
+        <circle cx="148" cy="178" r="9" fill="#18d2c5"/><circle cx="212" cy="178" r="9" fill="#18d2c5"/>
+        <circle cx="126" cy="204" r="18" fill="#ff6767" opacity=".9"/><circle cx="234" cy="204" r="18" fill="#ff6767" opacity=".9"/>
+        <path d="M144 225 Q180 250 216 225" fill="none" stroke="#7b2520" stroke-width="8" stroke-linecap="round"/>
+        ${extras}
+      </svg>`;
+    }
+
+    function initTabs() {
+      $$(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function initModal() {
+      const modal = $("#conceptModal");
+      $("#closeModal").addEventListener("click", () => modal.classList.remove("is-open"));
+      modal.addEventListener("click", event => {
+        if (event.target === modal) modal.classList.remove("is-open");
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") modal.classList.remove("is-open");
+      });
+    }
+
+    function initTimeline() {
+      $$(".time-btn").forEach((btn, index) => btn.addEventListener("click", () => renderTimeline(index)));
+      renderTimeline(0);
+    }
+
+    renderIntro();
+    renderConcepts();
+    renderSupply();
+    initQuickIndex();
+    initSpeech();
+    initTabs();
+    initModal();
+    initTimeline();
+  </script>
+</body>
+</html>
